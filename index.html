@@ -185,9 +185,18 @@
       </div>
     </div>
 
-    <div class="module" id="jupiter-section">
-      <h2>Trade BABE on Jupiter</h2>
-      <iframe style="margin-bottom: -5px;" src="https://jup.ag/swap/SOL-CUpJnhJbfAUrfH5mgRTehC49x9TDz6wmvG3kHeQgXBup"></iframe>
+    <!-- BABE 价格：数据来自 DexScreener，它会收录 Raydium 上的小池子。
+         换池子时改下面 BABE_PAIR 和 iframe 里的池子地址；换代币时改 BABE_MINT。 -->
+    <div class="module" id="price-section">
+      <h2>BABE Price (DexScreener)</h2>
+      <p id="babe-price" style="font-size: 22px; font-weight: 600; margin: 0 0 16px;">Loading price…</p>
+      <iframe style="margin-bottom: -5px;" title="BABE price chart" loading="lazy"
+        sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+        referrerpolicy="strict-origin-when-cross-origin"
+        src="https://dexscreener.com/solana/CxS73zbY8Jo4BpRFPVceKNp4sNu1bMh7o98b6JTJ6Kq9?embed=1&amp;theme=dark&amp;info=0&amp;trades=0"></iframe>
+      <p style="margin-top: 16px;">
+        <a href="https://dexscreener.com/solana/CxS73zbY8Jo4BpRFPVceKNp4sNu1bMh7o98b6JTJ6Kq9" target="_blank" rel="noopener noreferrer" style="color: white;">View BABE on DexScreener</a>
+      </p>
     </div>
 
     <div class="footer" style="margin-top: 0; border: none;">
@@ -204,6 +213,30 @@
     function closeNav() {{
       document.getElementById("mySidebar").style.width = "0";
     }}
+  </script>
+  <script>
+    // 读取 BABE 的实时价格（DexScreener 公开接口，不需要密钥）
+    (function () {
+      var BABE_MINT = 'CUpJnhJbfAUrfH5mgRTehC49x9TDz6wmvG3kHeQgXBup';
+      var el = document.getElementById('babe-price');
+      fetch('https://api.dexscreener.com/latest/dex/tokens/' + BABE_MINT)
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          var pairs = (data.pairs || []).filter(function (p) {
+            return p.baseToken && p.baseToken.address === BABE_MINT && p.priceUsd;
+          });
+          if (!pairs.length) throw new Error('no pairs');
+          // 用流动性最大的池子的价格
+          pairs.sort(function (a, b) {
+            return ((b.liquidity && b.liquidity.usd) || 0) - ((a.liquidity && a.liquidity.usd) || 0);
+          });
+          var price = Number(pairs[0].priceUsd);
+          el.textContent = '1 BABE ≈ $' + price.toPrecision(3);
+        })
+        .catch(function () {
+          el.textContent = 'Price unavailable right now';
+        });
+    })();
   </script>
 </body>
 </html>
