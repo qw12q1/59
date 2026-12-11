@@ -17,3 +17,7 @@
 
 - 价格那一行：`index.html` 底部脚本里的 `BABE_MINT` 是代币地址，程序会自动用流动性最大的池子的价格。
 - 走势图：`iframe` 里的 `CxS73zbY8Jo4BpRFPVceKNp4sNu1bMh7o98b6JTJ6Kq9` 是 BABE/USDC 池子的地址，换池子时改这里。
+
+## 背景动画代码
+
+About 和 Disclaimer 页面的背景动画用到 three.js（r121）和 Vanta（0.5.24）。这两个文件现在放在 `vendor/` 文件夹里，跟网站一起发布，不再从外部网站加载，外部网站被人改了也影响不到你的页面。文件取自 npm 上的官方版本，版本号和原来一样。
